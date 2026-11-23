@@ -1,96 +1,154 @@
-// A pretend backend: every call resolves after a delay so the UI has real
-// latency to render around. Nothing here knows about Solid.
+// Bridge between Effect v4 (`ManagedRuntime` + `Layer`) and Promise-based consumers.
+// Nothing in `src/api.ts` or `src/effect/*` imports Solid — Solid 2.0 stays strictly
+// in `src/app.tsx` and cancels superseded fibers via standard `AbortSignal`.
 
-export interface Region {
-  id: string;
-  name: string;
-}
+import { Effect, ManagedRuntime } from 'effect';
+import {
+  type AppDomainError,
+  type City,
+  isAppDomainError,
+  type LayerMode,
+  OfflineError,
+  type Region,
+  RegionTimeoutError,
+  regions,
+  SyncConflictError,
+  Weather,
+  WeatherApiError,
+  WeatherDecodeError,
+} from './effect/domain';
+import {
+  type AppServices,
+  armSaveRollback,
+  buildAppLayer,
+  FavoritesRepo,
+  isSaveRollbackArmed,
+  NetworkMonitor,
+  type NetworkStatus,
+  WeatherService,
+} from './effect/services';
+import {
+  clearTelemetryEntries,
+  getTelemetrySnapshot,
+  pushTelemetry,
+  subscribeTelemetry,
+  type TelemetryEntry,
+  type TelemetrySnapshot,
+} from './effect/telemetry';
 
-export interface City {
-  id: string;
-  name: string;
-  country: string;
-  population: number;
-}
-
-export interface Weather {
-  temp: number;
-  sky: string;
-  icon: string;
-}
-
-export const regions: Region[] = [
-  { id: 'europe', name: 'Europe' },
-  { id: 'asia', name: 'Asia' },
-  { id: 'americas', name: 'Americas' },
-  { id: 'oceania', name: 'Oceania' },
-];
-
-const cities: Record<string, City[]> = {
-  europe: [
-    { id: 'lisbon', name: 'Lisbon', country: 'Portugal', population: 545000 },
-    { id: 'paris', name: 'Paris', country: 'France', population: 2100000 },
-    { id: 'oslo', name: 'Oslo', country: 'Norway', population: 709000 },
-    { id: 'rome', name: 'Rome', country: 'Italy', population: 2750000 },
-  ],
-  asia: [
-    { id: 'tokyo', name: 'Tokyo', country: 'Japan', population: 14000000 },
-    { id: 'seoul', name: 'Seoul', country: 'South Korea', population: 9400000 },
-    { id: 'hanoi', name: 'Hanoi', country: 'Vietnam', population: 8400000 },
-  ],
-  americas: [
-    { id: 'portland', name: 'Portland', country: 'USA', population: 630000 },
-    { id: 'mexico-city', name: 'Mexico City', country: 'Mexico', population: 9200000 },
-    { id: 'lima', name: 'Lima', country: 'Peru', population: 10100000 },
-  ],
-  oceania: [
-    { id: 'sydney', name: 'Sydney', country: 'Australia', population: 5300000 },
-    { id: 'auckland', name: 'Auckland', country: 'New Zealand', population: 1700000 },
-  ],
+export {
+  armSaveRollback,
+  clearTelemetryEntries,
+  getTelemetrySnapshot,
+  isAppDomainError,
+  isSaveRollbackArmed,
+  OfflineError,
+  regions,
+  RegionTimeoutError,
+  subscribeTelemetry,
+  SyncConflictError,
+  Weather,
+  WeatherApiError,
+  WeatherDecodeError,
 };
 
-const weather: Record<string, Weather> = {
-  lisbon: { temp: 22, sky: 'Sunny', icon: '☀️' },
-  paris: { temp: 18, sky: 'Partly cloudy', icon: '⛅️' },
-  oslo: { temp: 9, sky: 'Light rain', icon: '🌧️' },
-  rome: { temp: 25, sky: 'Clear', icon: '☀️' },
-  tokyo: { temp: 21, sky: 'Cloudy', icon: '☁️' },
-  seoul: { temp: 17, sky: 'Breezy', icon: '🌬️' },
-  hanoi: { temp: 31, sky: 'Humid', icon: '🌤️' },
-  portland: { temp: 14, sky: 'Drizzle', icon: '🌦️' },
-  'mexico-city': { temp: 23, sky: 'Sunny', icon: '☀️' },
-  lima: { temp: 19, sky: 'Overcast', icon: '☁️' },
-  sydney: { temp: 24, sky: 'Clear', icon: '☀️' },
-  auckland: { temp: 16, sky: 'Showers', icon: '🌦️' },
+export type {
+  AppDomainError,
+  City,
+  LayerMode,
+  NetworkStatus,
+  Region,
+  TelemetryEntry,
+  TelemetrySnapshot,
 };
 
-const favorites = new Set<string>(['paris']);
+let currentMode: LayerMode = 'live';
+let activeRuntime: ManagedRuntime.ManagedRuntime<AppServices, never> = ManagedRuntime.make(
+  buildAppLayer(currentMode),
+);
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+pushTelemetry('layer', 'Booted Live Layer (Open-Meteo HTTP + Schema + Cache + AppSettings)');
 
-// Oceania fails on its first request so the error boundary has something to catch.
-let oceaniaRequests = 0;
-
-export async function fetchCities(regionId: string): Promise<City[]> {
-  await wait(700);
-  if (regionId === 'oceania' && oceaniaRequests++ === 0) {
-    throw new Error('Oceania timed out.');
-  }
-  return cities[regionId];
+export function getLayerMode(): LayerMode {
+  return currentMode;
 }
 
-export async function fetchWeather(cityId: string): Promise<Weather> {
-  await wait(450);
-  return weather[cityId];
+export function switchLayerMode(nextMode: LayerMode): LayerMode {
+  if (nextMode === currentMode) return currentMode;
+  const previous = activeRuntime;
+  currentMode = nextMode;
+  activeRuntime = ManagedRuntime.make(buildAppLayer(nextMode));
+  // Dispose previous runtime scope & caches asynchronously
+  void previous.dispose();
+
+  const description =
+    nextMode === 'live'
+      ? 'Swapped → Live Layer (Open-Meteo HTTP + Cache + AppSettings)'
+      : nextMode === 'chaos'
+        ? 'Swapped → Chaos Layer (Oceania timeout + retry backoff + latency)'
+        : 'Swapped → Offline Layer (Airplane mode + AppSettings fallback)';
+  pushTelemetry('layer', description);
+  return currentMode;
 }
 
-export async function fetchFavorites(): Promise<string[]> {
-  await wait(300);
-  return [...favorites];
+function runWithSignal<A, E>(
+  effect: Effect.Effect<A, E, AppServices>,
+  signal?: AbortSignal,
+): Promise<A> {
+  const promise = activeRuntime.runPromise(effect, signal ? { signal } : undefined);
+  if (!signal) return promise;
+
+  // When Solid's `onCleanup` aborts a superseded reactive computation, Effect
+  // immediately interrupts the fiber (aborting XHR/fetch & timers). Returning a
+  // pending promise after abort avoids spurious unhandled rejections from stale runs.
+  return promise.catch((error) =>
+    signal.aborted ? new Promise<never>(() => {}) : Promise.reject(error),
+  );
 }
 
-export async function saveFavorite(cityId: string, isFavorite: boolean): Promise<void> {
-  await wait(900);
-  if (isFavorite) favorites.add(cityId);
-  else favorites.delete(cityId);
+export function fetchCities(regionId: string, signal?: AbortSignal): Promise<readonly City[]> {
+  return runWithSignal(
+    Effect.flatMap(WeatherService, (svc) => svc.getCities(regionId)),
+    signal,
+  );
+}
+
+export function fetchWeather(cityId: string, signal?: AbortSignal): Promise<Weather> {
+  return runWithSignal(
+    Effect.flatMap(WeatherService, (svc) => svc.getWeather(cityId)),
+    signal,
+  );
+}
+
+export function fetchRegionPreviews(
+  regionId: string,
+  signal?: AbortSignal,
+): Promise<Readonly<Record<string, Weather>>> {
+  return runWithSignal(
+    Effect.flatMap(WeatherService, (svc) => svc.getRegionPreviews(regionId)),
+    signal,
+  );
+}
+
+export function fetchFavorites(signal?: AbortSignal): Promise<string[]> {
+  return runWithSignal(
+    Effect.flatMap(FavoritesRepo, (repo) => Effect.map(repo.list, (items) => [...items])),
+    signal,
+  );
+}
+
+export function saveFavorite(cityId: string, isFavorite: boolean): Promise<readonly string[]> {
+  return runWithSignal(
+    Effect.flatMap(FavoritesRepo, (repo) => repo.save(cityId, isFavorite)),
+  );
+}
+
+export function bustWeatherCache(clearDeviceSnapshots = false): Promise<void> {
+  return runWithSignal(
+    Effect.flatMap(WeatherService, (svc) => svc.bustCache(clearDeviceSnapshots)),
+  );
+}
+
+export function readNetworkStatus(): Promise<NetworkStatus> {
+  return runWithSignal(Effect.flatMap(NetworkMonitor, (monitor) => monitor.status));
 }

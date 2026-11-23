@@ -7,15 +7,15 @@ Page {
   background-color: #f4f6fa;
 }
 .header {
-  padding: 12 20 8 20;
+  padding: 12 20 6 20;
 }
 .title {
-  font-size: 32;
+  font-size: 30;
   font-weight: bold;
   color: #10151f;
 }
 .subtitle {
-  font-size: 14;
+  font-size: 13;
   color: #2c4f7c;
 }
 .saving {
@@ -27,16 +27,56 @@ Page {
   padding: 4 10;
 }
 
+.mode-bar {
+  margin: 4 16 4 16;
+  padding: 3;
+  background-color: #e5eaf3;
+  border-radius: 14;
+}
+.mode-pill {
+  font-size: 12;
+  font-weight: 600;
+  text-align: center;
+  color: #4b5563;
+  border-radius: 11;
+  padding: 6 8;
+}
+.mode-pill-active {
+  background-color: #ffffff;
+  color: #1d3557;
+  font-weight: bold;
+}
+
+.rollback-banner {
+  margin: 4 16 2 16;
+  padding: 8 12;
+  border-radius: 12;
+  background-color: #fef2f2;
+  border-width: 1;
+  border-color: #fecaca;
+}
+.rollback-text {
+  font-size: 12;
+  color: #991b1b;
+}
+.rollback-dismiss {
+  font-size: 14;
+  font-weight: bold;
+  color: #991b1b;
+  padding: 0 4 0 10;
+  vertical-align: center;
+}
+
 .tabs {
-  padding: 8 14;
+  padding: 6 12;
 }
 .tab {
-  font-size: 15;
+  font-size: 14;
   color: #4b5563;
   background-color: #ffffff;
   border-radius: 18;
-  padding: 8 16;
-  margin: 0 6;
+  padding: 7 15;
+  margin: 0 5;
 }
 .tab-active {
   color: #ffffff;
@@ -44,39 +84,48 @@ Page {
 }
 
 .list {
-  padding: 8 16;
+  padding: 6 16;
 }
 .row {
   background-color: #ffffff;
   border-radius: 14;
-  padding: 14 16;
-  margin: 6 0;
+  padding: 12 14;
+  margin: 5 0;
 }
 .row-active {
   border-width: 2;
   border-color: #446b9e;
 }
 .row-title {
-  font-size: 17;
+  font-size: 16;
   font-weight: bold;
   color: #10151f;
 }
 .row-detail {
-  font-size: 13;
+  font-size: 12;
   color: #6b7280;
 }
+.preview-pill {
+  font-size: 13;
+  font-weight: 600;
+  color: #2c4f7c;
+  background-color: #eef3fa;
+  border-radius: 10;
+  padding: 4 8;
+  margin-left: 8;
+}
 .star {
-  font-size: 26;
+  font-size: 24;
   color: #e0a526;
   vertical-align: center;
-  padding: 0 4 0 16;
+  padding: 0 2 0 12;
 }
 
 .card {
   background-color: #2c4f7c;
-  border-radius: 20;
-  padding: 18 20;
-  margin: 8 16 24 16;
+  border-radius: 18;
+  padding: 14 18;
+  margin: 6 16 10 16;
 }
 .card-empty {
   color: #e3ebf6;
@@ -89,13 +138,29 @@ Page {
   margin-right: 14;
 }
 .card-title {
-  font-size: 19;
+  font-size: 18;
   font-weight: bold;
   color: #ffffff;
+  vertical-align: center;
+}
+.source-badge {
+  font-size: 10;
+  font-weight: bold;
+  color: #dbeafe;
+  background-color: #1e3a5f;
+  border-radius: 8;
+  padding: 2 6;
+  margin-left: 8;
+  vertical-align: center;
 }
 .card-detail {
-  font-size: 14;
+  font-size: 13;
   color: #c9d7ea;
+}
+.card-metrics {
+  font-size: 11;
+  color: #adc4e2;
+  margin-top: 4;
 }
 .card-temp {
   font-size: 34;
@@ -116,22 +181,154 @@ Page {
   font-size: 34;
   text-align: center;
 }
+.error-tag {
+  horizontal-align: center;
+  font-size: 11;
+  font-weight: bold;
+  color: #991b1b;
+  background-color: #fee2e2;
+  border-radius: 8;
+  padding: 2 8;
+  margin-top: 6;
+}
 .state-text {
   font-size: 15;
-  color: #4b5563;
+  font-weight: 600;
+  color: #1f2937;
   text-align: center;
-  margin-top: 10;
+  margin-top: 8;
+}
+.state-hint {
+  font-size: 12;
+  color: #6b7280;
+  text-align: center;
+  margin-top: 6;
 }
 .retry {
   horizontal-align: center;
-  margin-top: 16;
-  padding: 10 24;
+  margin: 14 6 0 6;
+  padding: 9 20;
   border-radius: 20;
   background-color: #2c4f7c;
   color: #ffffff;
-  font-size: 15;
+  font-size: 14;
+}
+.retry-secondary {
+  background-color: #0f766e;
 }
 
+/* Effect v4 Live Telemetry Strip */
+.telemetry-panel {
+  background-color: #10151f;
+  border-top-left-radius: 18;
+  border-top-right-radius: 18;
+  padding: 8 14 14 14;
+}
+.telemetry-header {
+  padding: 4 2;
+}
+.telemetry-title {
+  font-size: 12;
+  font-weight: bold;
+  color: #93c5fd;
+  background-color: #1e293b;
+  border-radius: 8;
+  padding: 2 8;
+  margin-right: 8;
+  vertical-align: center;
+}
+.telemetry-stats {
+  font-size: 11;
+  color: #cbd5e1;
+  vertical-align: center;
+}
+.telemetry-chevron {
+  font-size: 14;
+  color: #94a3b8;
+  padding: 0 4;
+  vertical-align: center;
+}
+.telemetry-body {
+  margin-top: 6;
+}
+.telemetry-actions {
+  padding-bottom: 6;
+}
+.action-chip {
+  font-size: 11;
+  font-weight: 600;
+  color: #e2e8f0;
+  background-color: #1e293b;
+  border-radius: 10;
+  padding: 4 10;
+  margin-right: 6;
+}
+.action-chip-armed {
+  color: #fecaca;
+  background-color: #7f1d1d;
+}
+.telemetry-log {
+  height: 98;
+}
+.telemetry-empty {
+  font-size: 11;
+  color: #64748b;
+  padding: 8 2;
+}
+.telemetry-row {
+  padding: 2 0;
+}
+.telemetry-time {
+  font-size: 10;
+  color: #64748b;
+  margin-right: 6;
+  vertical-align: center;
+}
+.telemetry-badge {
+  font-size: 9;
+  font-weight: bold;
+  color: #e2e8f0;
+  background-color: #334155;
+  border-radius: 6;
+  padding: 1 5;
+  margin-right: 6;
+  vertical-align: center;
+}
+.kind-cache {
+  background-color: #065f46;
+  color: #a7f3d0;
+}
+.kind-retry {
+  background-color: #78350f;
+  color: #fde68a;
+}
+.kind-interrupt {
+  background-color: #581c87;
+  color: #e9d5ff;
+}
+.kind-error {
+  background-color: #7f1d1d;
+  color: #fecaca;
+}
+.kind-layer {
+  background-color: #1e3a8a;
+  color: #bfdbfe;
+}
+.kind-concurrency {
+  background-color: #155e75;
+  color: #a5f3fc;
+}
+.kind-storage {
+  background-color: #365314;
+  color: #d9f99d;
+}
+.telemetry-msg {
+  font-size: 11;
+  color: #cbd5e1;
+  vertical-align: center;
+}
+
+/* Dark Mode */
 .ns-dark .page,
 .ns-dark Page {
   background-color: #0b0f17;
@@ -147,6 +344,24 @@ Page {
   color: #c9d7ea;
   background-color: #1d2a3d;
 }
+.ns-dark .mode-bar {
+  background-color: #161d2a;
+}
+.ns-dark .mode-pill {
+  color: #9aa3b2;
+}
+.ns-dark .mode-pill-active {
+  background-color: #2c4f7c;
+  color: #ffffff;
+}
+.ns-dark .rollback-banner {
+  background-color: #2c1518;
+  border-color: #7f1d1d;
+}
+.ns-dark .rollback-text,
+.ns-dark .rollback-dismiss {
+  color: #fca5a5;
+}
 .ns-dark .tab,
 .ns-dark .row {
   background-color: #161d2a;
@@ -156,13 +371,23 @@ Page {
   color: #ffffff;
   background-color: #446b9e;
 }
+.ns-dark .preview-pill {
+  color: #bfdbfe;
+  background-color: #1e293b;
+}
 .ns-dark .row-detail,
-.ns-dark .state-text {
+.ns-dark .state-hint {
   color: #9aa3b2;
+}
+.ns-dark .state-text {
+  color: #e5e7eb;
 }
 .ns-dark .spinner {
   color: #8fb0dc;
 }
 .ns-dark .card {
   background-color: #1d3557;
+}
+.ns-dark .telemetry-panel {
+  background-color: #06090f;
 }
