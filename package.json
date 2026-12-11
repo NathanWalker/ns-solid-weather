@@ -6,7 +6,7 @@
   "scripts": {},
   "dependencies": {
     "@nativescript-community/solid-js": "^2.0.1",
-    "@nativescript/core": "~9.1.4",
+    "@nativescript/core": "https://pkg.pr.new/@nativescript/core@11749",
     "@solidjs/universal": "^2.0.0",
     "@valor/nativescript-websockets": "^2.0.3",
     "dominative": "^0.1.3",
