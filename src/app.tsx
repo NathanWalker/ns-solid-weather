@@ -116,7 +116,7 @@ export const App = () => {
                         columns="*, auto"
                         class={latest(cityId) === c.id ? 'row row-active' : 'row'}
                       >
-                        <stacklayout col="0" on:tap={() => setCityId(c.id)}>
+                        <stacklayout col="0" class="row-main" on:tap={() => setCityId(c.id)}>
                           <label text={c.name} class="row-title" />
                           <label
                             text={`${c.country} · ${formatPopulation(c.population)}`}

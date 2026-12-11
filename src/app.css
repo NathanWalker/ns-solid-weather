@@ -46,11 +46,14 @@ Page {
 .list {
   padding: 8 16;
 }
+/* Padding lives on .row-main and .star so the tap targets cover the whole card. */
 .row {
   background-color: #ffffff;
   border-radius: 14;
-  padding: 14 16;
   margin: 6 0;
+}
+.row-main {
+  padding: 14 0 14 16;
 }
 .row-active {
   border-width: 2;
@@ -69,7 +72,7 @@ Page {
   font-size: 26;
   color: #e0a526;
   vertical-align: center;
-  padding: 0 4 0 16;
+  padding: 0 20 0 16;
 }
 
 .card {
